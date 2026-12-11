@@ -1,0 +1,25 @@
+PENTING: Buka proyek Google Apps Script lama kamu, buka Code.gs, lalu TAMBAHKAN fungsi ini di bagian paling bawah (jangan hapus fungsi yang sudah ada).
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const result = submitTalent(payload); // memakai fungsi submitTalent yang sudah ada
+    return ContentService
+      .createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ success: false, error: error.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+Setelah menambahkan:
+1. Save (Ctrl+S).
+2. Deploy > Manage deployments.
+3. Klik pensil pada deployment Web app.
+4. Version: New version.
+5. Pastikan Execute as: Me dan Who has access: Anyone.
+6. Klik Deploy.
+
+Catatan: link /exec yang dipakai di Netlify Function sudah diisi dengan URL Web App yang kamu kirim.
