@@ -89,7 +89,7 @@ function toDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileR
 
 async function submitForm() {
   const v = id => document.getElementById(id).value.trim();
-
+const referralFromURL = new URLSearchParams(window.location.search).get('ref') || '';
   const data = {
     fullName: v('fullName'),
     gender: v('gender'),
@@ -97,7 +97,7 @@ async function submitForm() {
     residence: v('residence'),
     whatsapp: v('whatsapp'),
     alternativeContact: v('alternativeContact'),
-    referralCode: v('referralCode'),
+    referralCode: referralFromURL || v('referralCode'),
     nda: v('nda'),
     selectionUnderstanding: v('selectionUnderstanding'),
     paymentRate: v('paymentRate'),
