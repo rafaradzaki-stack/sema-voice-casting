@@ -21,9 +21,43 @@
 <label>Alternative Social Media / Messaging Username</label><input id="alternativeContact" placeholder="Example: Instagram @username">
 <h2>2. NDA Confirmation</h2><p>Have you read and understood the NDA?</p>
 <select id="nda"><option value="">Select your answer</option><option value="Yes">Yes, I have read and understood the NDA</option><option value="No">No</option></select>
-<label>Expected Payment Rate (USD per finished hour) *</label><input id="paymentRate" placeholder="Example: USD 175 / finished hour">
-<h2>3. Casting Language</h2><label>Select Language *</label><select id="language" onchange="changeLanguage()"><option value="">Select language</option><option value="Malay">Malay</option><option value="Vietnamese">Vietnamese</option></select>
-<div id="scriptSection" class="hidden"><h2>4. Voice Recording</h2><p>Select a script category below. The script will appear after you click the category.</p><p>You can submit up to three recordings, one for each category.</p><div id="categories"></div></div>
+<label>Expected Payment Rate (USD per finished hour) *</label><input id="paymentRate" placeholder="Example: USD ... / finished hour">
+
+<h2>3. Selection Process & Confirmation</h2>
+
+<div class="notice">
+  <p><b>Client Selection:</b> If the client selects you, the SEMA team will contact you through WhatsApp. If you are not selected, you will not receive a notification.</p>
+  <p><b>Review Timeline:</b> The review timeline has not been confirmed yet. It may take one month or longer, depending on the client's review process. Thank you for your patience.</p>
+</div>
+
+<label>Do you understand the selection process above? *</label>
+<select id="selectionUnderstanding">
+  <option value="">Please select</option>
+  <option value="Yes">Yes, I understand</option>
+  <option value="No">No, I do not understand</option>
+</select>
+
+<h2>4. Casting Language</h2>
+<label>Select Language *</label>
+<select id="language" onchange="changeLanguage()">
+  <option value="">Select language</option>
+  <option value="Malay">Malay</option>
+  <option value="Vietnamese">Vietnamese</option>
+</select>
+
+<div id="scriptSection" class="hidden">
+  <h2>5. Voice Recording</h2>
+
+  <div class="notice">
+    <b>A Few Tips Before Recording</b>
+    <p>Please record in a quiet environment with no background noise. Take your time to practice the script before recording.</p>
+    <p>Give it your best effort and let your voice shine! This could be the beginning of a great opportunity for you. We look forward to hearing your best performance!</p>
+  </div>
+
+  <p>Select a script category below. The script will appear after you click the category.</p>
+  <p>You can submit up to three recordings, one for each category.</p>
+  <div id="categories"></div>
+</div>
 <button class="submit" id="submitBtn" onclick="submitForm()">Submit Application</button><div id="message" class="status"></div>
 </div>
 <script>
@@ -40,5 +74,98 @@ function stopRecording(i){const r=recorders[i];if(r&&r.state!=='inactive')r.stop
 function playRecording(category){const item=recordings[category];if(!item)return;const url=URL.createObjectURL(item.blob),audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);audio.play().catch(()=>alert('Unable to play recording.'))}
 function deleteRecording(category,i){delete recordings[category];document.getElementById('status-'+i).textContent='Recording deleted.';document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}
 function toDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
-async function submitForm(){const v=id=>document.getElementById(id).value.trim();const data={fullName:v('fullName'),gender:v('gender'),age:v('age'),residence:v('residence'),whatsapp:v('whatsapp'),alternativeContact:v('alternativeContact'),nda:v('nda'),paymentRate:v('paymentRate'),language:v('language')};if(!data.fullName||!data.gender||!data.age||!data.residence||!data.whatsapp||!data.nda||!data.paymentRate||!data.language){alert('Please complete all required fields.');return}if(data.nda!=='Yes'){alert('You must confirm that you have read and understood the NDA.');return}const cats=Object.keys(recordings);if(!cats.length){alert('Please record at least one script category.');return}const btn=document.getElementById('submitBtn'),msg=document.getElementById('message');btn.disabled=true;let done=0;try{for(const category of cats){msg.textContent='Uploading recording '+(++done)+' of '+cats.length+'... Please wait.';const item=recordings[category];const payload={...data,recordings:[{category,mimeType:item.mimeType,data:await toDataURL(item.blob)}]};const response=await fetch('/.netlify/functions/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.success)throw Error(result.error||result.message||'Upload failed');}msg.textContent='Your application and recordings have been submitted successfully.';msg.style.color='green';btn.disabled=false;btn.textContent='Submitted';}catch(e){msg.textContent='Submission failed: '+e.message;msg.style.color='red';btn.disabled=false}}
+async function 
+async function submitForm() {
+  const v = id => document.getElementById(id).value.trim();
+
+  const data = {
+    fullName: v('fullName'),
+    gender: v('gender'),
+    age: v('age'),
+    residence: v('residence'),
+    whatsapp: v('whatsapp'),
+    alternativeContact: v('alternativeContact'),
+    nda: v('nda'),
+    selectionUnderstanding: v('selectionUnderstanding'),
+    paymentRate: v('paymentRate'),
+    language: v('language')
+  };
+
+  if (
+    !data.fullName ||
+    !data.gender ||
+    !data.age ||
+    !data.residence ||
+    !data.whatsapp ||
+    !data.nda ||
+    !data.paymentRate ||
+    !data.language ||
+    !data.selectionUnderstanding
+  ) {
+    alert('Please complete all required fields.');
+    return;
+  }
+
+  if (data.nda !== 'Yes') {
+    alert('You must confirm that you have read and understood the NDA.');
+    return;
+  }
+
+  if (data.selectionUnderstanding !== 'Yes') {
+    alert('Please confirm that you understand the selection process.');
+    return;
+  }
+
+  const cats = Object.keys(recordings);
+
+  if (!cats.length) {
+    alert('Please record at least one script category.');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('message');
+
+  btn.disabled = true;
+  let done = 0;
+
+  try {
+    for (const category of cats) {
+      msg.textContent = 'Uploading recording ' + (++done) + ' of ' + cats.length + '... Please wait.';
+
+      const item = recordings[category];
+
+      const payload = {
+        ...data,
+        recordings: [{
+          category,
+          mimeType: item.mimeType,
+          data: await toDataURL(item.blob)
+        }]
+      };
+
+      const response = await fetch('/.netlify/functions/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw Error(result.error || result.message || 'Upload failed');
+      }
+    }
+
+    msg.textContent = 'Your application and recordings have been submitted successfully.';
+    msg.style.color = 'green';
+    btn.disabled = false;
+    btn.textContent = 'Submitted';
+
+  } catch (e) {
+    msg.textContent = 'Submission failed: ' + e.message;
+    msg.style.color = 'red';
+    btn.disabled = false;
+  }
+}
 </script></body></html>
