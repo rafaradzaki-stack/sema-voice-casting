@@ -8,7 +8,17 @@
 *{box-sizing:border-box}body{margin:0;padding:18px;background:#f4f5f7;color:#222;font-family:Arial,sans-serif}.container{max-width:720px;margin:18px auto;background:#fff;padding:26px;border-radius:14px;box-shadow:0 3px 15px #0001}h1{font-size:25px;margin-top:0}h2{font-size:19px;margin-top:28px}p{line-height:1.6;color:#555}label{display:block;font-weight:bold;margin:16px 0 7px}input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;font-size:15px;background:#fff}button{padding:11px 16px;border:0;border-radius:7px;cursor:pointer;font-size:14px;margin:5px 4px 5px 0}button:disabled{opacity:.45;cursor:not-allowed}.primary,.submit{background:#202d50;color:#fff}.secondary{background:#e9edf4;color:#222}.danger{background:#ffe7e7;color:#a40000}.category{border:1px solid #ddd;border-radius:10px;padding:16px;margin:12px 0}.script{display:none;margin-top:14px;padding:14px;background:#f6f7fa;border-radius:8px;line-height:1.8;white-space:pre-wrap}.status{margin-top:10px;font-size:14px;color:#555}.notice{padding:13px;background:#f1f4fa;border-radius:8px;font-size:14px;line-height:1.6}.submit{width:100%;margin-top:25px;padding:15px;font-weight:bold;font-size:16px}.hidden{display:none}a{color:#254b9b}@media(max-width:600px){body{padding:8px}.container{padding:18px;margin:8px auto}}
 </style>
 </head>
-<body><div class="container">
+<body>
+
+<div style="text-align:right; padding:15px;">
+  <select id="siteLanguage" onchange="translatePage()">
+    <option value="en">English</option>
+    <option value="vi">Tiếng Việt</option>
+    <option value="ms">Bahasa Melayu</option>
+  </select>
+</div>
+
+<div class="container">
 <h1>SEMA Voice Talent Casting</h1>
 <p>Please complete your information and submit your voice recordings. Read the instructions carefully before starting.</p>
 <div class="notice"><b>Important:</b> Please read the NDA before confirming your agreement. Your recording will only be submitted for client review after your confirmation.<br><br><a href="https://drive.google.com/drive/u/1/folders/16Hydf4RMc1IGHf_i48CuIUpxOJMvTqDm" target="_blank" rel="noopener">Read NDA</a><br><a href="https://docs.google.com/document/d/1Z8nJOcTs7P79tPgA-43t95AkophDP2yba5lw58T_nKE/edit?tab=t.0" target="_blank" rel="noopener">Read Casting Details</a></div>
@@ -151,9 +161,14 @@ async function submitForm() {
       }
     }
 
-    msg.textContent = 'Your application and recordings have been submitted successfully.';
-    msg.style.color = 'green';
-    btn.textContent = 'Submitted';
+    document.body.innerHTML = `
+  <div style="max-width:500px;margin:100px auto;padding:30px;text-align:center;font-family:Arial,sans-serif;">
+    <h1 style="color:#16a34a;">✓ Submission Successful!</h1>
+    <p>Thank you for submitting your application to SEMA.</p>
+    <p>Your information and voice recordings have been received successfully.</p>
+    <p>We appreciate your time and effort!</p>
+  </div>
+`;
 
   } catch (error) {
     msg.textContent = 'Submission failed: ' + error.message;
@@ -161,5 +176,201 @@ async function submitForm() {
     btn.disabled = false;
   }
 }
+
+const translations = {
+  vi: {
+    "SEMA Voice Talent Casting": "Tuyển chọn giọng nói SEMA",
+    "Please complete your information and submit your voice recordings. Read the instructions carefully before starting.": "Vui lòng điền thông tin và gửi bản ghi âm giọng nói của bạn. Hãy đọc kỹ hướng dẫn trước khi bắt đầu.",
+    "Important:": "Quan trọng:",
+    "Please read the NDA before confirming your agreement. Your recording will only be submitted for client review after your confirmation.": "Vui lòng đọc NDA trước khi xác nhận đồng ý. Bản ghi âm chỉ được gửi cho khách hàng xem xét sau khi bạn xác nhận.",
+    "Read NDA": "Đọc NDA",
+    "Read Casting Details": "Đọc thông tin tuyển chọn",
+    "1. Personal Information": "1. Thông tin cá nhân",
+    "Full Name *": "Họ và tên *",
+    "Enter your full name": "Nhập họ và tên",
+    "Gender *": "Giới tính *",
+    "Select gender": "Chọn giới tính",
+    "Male": "Nam",
+    "Female": "Nữ",
+    "Other": "Khác",
+    "Age *": "Tuổi *",
+    "Enter your age": "Nhập tuổi",
+    "Place of Residence *": "Nơi cư trú *",
+    "Example: Kuala Lumpur": "Ví dụ: Kuala Lumpur",
+    "WhatsApp Number *": "Số WhatsApp *",
+    "Example: wa.me/60123456789": "Ví dụ: wa.me/60123456789",
+    "Alternative Social Media / Messaging Username": "Tên tài khoản mạng xã hội / ứng dụng nhắn tin khác",
+    "Example: Instagram @username": "Ví dụ: Instagram @username",
+    "2. NDA Confirmation": "2. Xác nhận NDA",
+    "Have you read and understood the NDA?": "Bạn đã đọc và hiểu NDA chưa?",
+    "Select your answer": "Chọn câu trả lời",
+    "Yes, I have read and understood the NDA": "Có, tôi đã đọc và hiểu NDA",
+    "No": "Không",
+    "Expected Payment Rate (USD per finished hour) *": "Mức thù lao mong muốn (USD mỗi giờ thành phẩm) *",
+    "Example: USD ... / finished hour": "Ví dụ: USD ... / giờ thành phẩm",
+    "3. Selection Process & Confirmation": "3. Quy trình tuyển chọn và xác nhận",
+    "Client Selection:": "Lựa chọn của khách hàng:",
+    " If the client selects you, the SEMA team will contact you through WhatsApp. If you are not selected, you will not receive a notification.": " Nếu khách hàng chọn bạn, đội ngũ SEMA sẽ liên hệ qua WhatsApp. Nếu không được chọn, bạn sẽ không nhận được thông báo.",
+    "Review Timeline:": "Thời gian đánh giá:",
+    " The review timeline has not been confirmed yet. It may take one month or longer, depending on the client's review process. Thank you for your patience.": " Thời gian đánh giá hiện chưa được xác nhận. Quá trình này có thể mất một tháng hoặc lâu hơn, tùy thuộc vào quy trình đánh giá của khách hàng. Cảm ơn bạn đã kiên nhẫn chờ đợi.",
+    "Do you understand the selection process above? *": "Bạn có hiểu quy trình tuyển chọn ở trên không? *",
+    "Please select": "Vui lòng chọn",
+    "Yes, I understand": "Có, tôi hiểu",
+    "No, I do not understand": "Không, tôi không hiểu",
+    "4. Casting Language": "4. Ngôn ngữ tuyển chọn",
+    "Select Language *": "Chọn ngôn ngữ *",
+    "Select language": "Chọn ngôn ngữ",
+    "5. Voice Recording": "5. Ghi âm giọng nói",
+    "A Few Tips Before Recording": "Một vài lưu ý trước khi ghi âm",
+    "Please record in a quiet environment with no background noise. Take your time to practice the script before recording.": "Vui lòng ghi âm ở nơi yên tĩnh, không có tiếng ồn nền. Hãy dành thời gian luyện tập kịch bản trước khi ghi âm.",
+    "Give it your best effort and let your voice shine! This could be the beginning of a great opportunity for you. We look forward to hearing your best performance!": "Hãy cố gắng hết sức và thể hiện giọng nói của bạn! Đây có thể là khởi đầu cho một cơ hội tuyệt vời. Chúng tôi mong chờ phần thể hiện tốt nhất của bạn!",
+    "Select a script category below. The script will appear after you click the category.": "Chọn một danh mục kịch bản bên dưới. Kịch bản sẽ xuất hiện sau khi bạn nhấn vào danh mục.",
+    "You can submit up to three recordings, one for each category.": "Bạn có thể gửi tối đa ba bản ghi âm, mỗi bản thuộc một danh mục.",
+    "Submit Application": "Gửi hồ sơ",
+    "Record": "Ghi âm",
+    "Stop": "Dừng",
+    "Play": "Phát",
+    "Delete": "Xóa",
+    "No recording yet.": "Chưa có bản ghi âm.",
+    "Recording...": "Đang ghi âm...",
+    "Recording deleted.": "Đã xóa bản ghi âm.",
+    "Please allow microphone access...": "Vui lòng cho phép truy cập micrô...",
+    "Converting recording to WAV...": "Đang chuyển đổi bản ghi âm sang WAV...",
+    "WAV file is over 3.5 MB. Please record a shorter sample.": "Tệp WAV vượt quá 3,5 MB. Vui lòng ghi âm một đoạn ngắn hơn.",
+    "Uploading recording ": "Đang tải bản ghi âm ",
+    " of ": " trên ",
+    "... Please wait.": "... Vui lòng chờ.",
+    "✓ Submission Successful!": "✓ Gửi hồ sơ thành công!",
+    "Thank you for submitting your application to SEMA.": "Cảm ơn bạn đã gửi hồ sơ đến SEMA.",
+    "Your information and voice recordings have been received successfully.": "Chúng tôi đã nhận được thông tin và bản ghi âm của bạn.",
+    "We appreciate your time and effort!": "Chúng tôi rất trân trọng thời gian và nỗ lực của bạn!"
+  },
+
+  ms: {
+    "SEMA Voice Talent Casting": "Pengambilan Bakat Suara SEMA",
+    "Please complete your information and submit your voice recordings. Read the instructions carefully before starting.": "Sila lengkapkan maklumat anda dan hantar rakaman suara. Baca arahan dengan teliti sebelum memulakan.",
+    "Important:": "Penting:",
+    "Please read the NDA before confirming your agreement. Your recording will only be submitted for client review after your confirmation.": "Sila baca NDA sebelum mengesahkan persetujuan anda. Rakaman anda hanya akan dihantar kepada pelanggan untuk semakan selepas pengesahan anda.",
+    "Read NDA": "Baca NDA",
+    "Read Casting Details": "Baca Maklumat Pengambilan",
+    "1. Personal Information": "1. Maklumat Peribadi",
+    "Full Name *": "Nama Penuh *",
+    "Enter your full name": "Masukkan nama penuh anda",
+    "Gender *": "Jantina *",
+    "Select gender": "Pilih jantina",
+    "Male": "Lelaki",
+    "Female": "Perempuan",
+    "Other": "Lain-lain",
+    "Age *": "Umur *",
+    "Enter your age": "Masukkan umur anda",
+    "Place of Residence *": "Tempat Tinggal *",
+    "Example: Kuala Lumpur": "Contoh: Kuala Lumpur",
+    "WhatsApp Number *": "Nombor WhatsApp *",
+    "Example: wa.me/60123456789": "Contoh: wa.me/60123456789",
+    "Alternative Social Media / Messaging Username": "Nama Pengguna Media Sosial / Aplikasi Mesej Alternatif",
+    "Example: Instagram @username": "Contoh: Instagram @username",
+    "2. NDA Confirmation": "2. Pengesahan NDA",
+    "Have you read and understood the NDA?": "Adakah anda telah membaca dan memahami NDA?",
+    "Select your answer": "Pilih jawapan anda",
+    "Yes, I have read and understood the NDA": "Ya, saya telah membaca dan memahami NDA",
+    "No": "Tidak",
+    "Expected Payment Rate (USD per finished hour) *": "Kadar Bayaran yang Dijangka (USD bagi setiap jam rakaman siap) *",
+    "Example: USD ... / finished hour": "Contoh: USD ... / jam rakaman siap",
+    "3. Selection Process & Confirmation": "3. Proses Pemilihan dan Pengesahan",
+    "Client Selection:": "Pemilihan Pelanggan:",
+    " If the client selects you, the SEMA team will contact you through WhatsApp. If you are not selected, you will not receive a notification.": " Jika pelanggan memilih anda, pasukan SEMA akan menghubungi anda melalui WhatsApp. Jika anda tidak terpilih, anda tidak akan menerima pemberitahuan.",
+    "Review Timeline:": "Tempoh Semakan:",
+    " The review timeline has not been confirmed yet. It may take one month or longer, depending on the client's review process. Thank you for your patience.": " Tempoh semakan masih belum disahkan. Proses ini mungkin mengambil masa sebulan atau lebih, bergantung pada proses semakan pelanggan. Terima kasih atas kesabaran anda.",
+    "Do you understand the selection process above? *": "Adakah anda memahami proses pemilihan di atas? *",
+    "Please select": "Sila pilih",
+    "Yes, I understand": "Ya, saya faham",
+    "No, I do not understand": "Tidak, saya tidak faham",
+    "4. Casting Language": "4. Bahasa Rakaman",
+    "Select Language *": "Pilih Bahasa *",
+    "Select language": "Pilih bahasa",
+    "5. Voice Recording": "5. Rakaman Suara",
+    "A Few Tips Before Recording": "Beberapa Panduan Sebelum Merakam",
+    "Please record in a quiet environment with no background noise. Take your time to practice the script before recording.": "Sila rakam di tempat yang tenang tanpa bunyi latar belakang. Luangkan masa untuk berlatih membaca skrip sebelum merakam.",
+    "Give it your best effort and let your voice shine! This could be the beginning of a great opportunity for you. We look forward to hearing your best performance!": "Berikan usaha terbaik anda dan tonjolkan suara anda! Ini mungkin permulaan kepada peluang yang hebat untuk anda. Kami tidak sabar untuk mendengar persembahan terbaik anda!",
+    "Select a script category below. The script will appear after you click the category.": "Pilih kategori skrip di bawah. Skrip akan dipaparkan selepas anda menekan kategori tersebut.",
+    "You can submit up to three recordings, one for each category.": "Anda boleh menghantar sehingga tiga rakaman, satu bagi setiap kategori.",
+    "Submit Application": "Hantar Permohonan",
+    "Record": "Rakam",
+    "Stop": "Berhenti",
+    "Play": "Mainkan",
+    "Delete": "Padam",
+    "No recording yet.": "Belum ada rakaman.",
+    "Recording...": "Sedang merakam...",
+    "Recording deleted.": "Rakaman telah dipadam.",
+    "Please allow microphone access...": "Sila benarkan akses mikrofon...",
+    "Converting recording to WAV...": "Sedang menukar rakaman kepada WAV...",
+    "WAV file is over 3.5 MB. Please record a shorter sample.": "Fail WAV melebihi 3.5 MB. Sila rakam sampel yang lebih pendek.",
+    "Uploading recording ": "Sedang memuat naik rakaman ",
+    " of ": " daripada ",
+    "... Please wait.": "... Sila tunggu.",
+    "✓ Submission Successful!": "✓ Permohonan Berjaya Dihantar!",
+    "Thank you for submitting your application to SEMA.": "Terima kasih kerana menghantar permohonan kepada SEMA.",
+    "Your information and voice recordings have been received successfully.": "Maklumat dan rakaman suara anda telah berjaya diterima.",
+    "We appreciate your time and effort!": "Kami menghargai masa dan usaha anda!"
+  }
+};
+
+const originalTexts = new WeakMap();
+
+function translatePage() {
+  const lang = document.getElementById('siteLanguage').value;
+  const dictionary = translations[lang] || {};
+
+  const walker = document.createTreeWalker(
+    document.body,
+    NodeFilter.SHOW_TEXT
+  );
+
+  let node;
+
+  while (node = walker.nextNode()) {
+    const parent = node.parentElement;
+
+    if (!parent) continue;
+    if (parent.closest('.script') && parent.tagName === 'P') continue;
+
+    if (!originalTexts.has(node)) {
+      originalTexts.set(node, node.nodeValue);
+    }
+
+    const original = originalTexts.get(node);
+    const trimmed = original.trim();
+
+    if (!trimmed) continue;
+
+    const translated = dictionary[trimmed] || trimmed;
+    const leading = original.match(/^\s*/)[0];
+    const trailing = original.match(/\s*$/)[0];
+
+    node.nodeValue = leading + translated + trailing;
+  }
+
+  document.querySelectorAll('[placeholder]').forEach(el => {
+    if (!el.dataset.originalPlaceholder) {
+      el.dataset.originalPlaceholder = el.placeholder;
+    }
+
+    el.placeholder =
+      dictionary[el.dataset.originalPlaceholder] ||
+      el.dataset.originalPlaceholder;
+  });
+
+  document.querySelectorAll('#gender option, #nda option, #selectionUnderstanding option, #language option').forEach(option => {
+    if (!option.dataset.originalText) {
+      option.dataset.originalText = option.textContent;
+    }
+
+    option.textContent =
+      dictionary[option.dataset.originalText] ||
+      option.dataset.originalText;
+  });
+}
+
+translatePage();
 
 </script></body></html>
