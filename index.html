@@ -74,7 +74,7 @@ function stopRecording(i){const r=recorders[i];if(r&&r.state!=='inactive')r.stop
 function playRecording(category){const item=recordings[category];if(!item)return;const url=URL.createObjectURL(item.blob),audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);audio.play().catch(()=>alert('Unable to play recording.'))}
 function deleteRecording(category,i){delete recordings[category];document.getElementById('status-'+i).textContent='Recording deleted.';document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}
 function toDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
-async function 
+
 async function submitForm() {
   const v = id => document.getElementById(id).value.trim();
 
@@ -91,17 +91,10 @@ async function submitForm() {
     language: v('language')
   };
 
-  if (
-    !data.fullName ||
-    !data.gender ||
-    !data.age ||
-    !data.residence ||
-    !data.whatsapp ||
-    !data.nda ||
-    !data.paymentRate ||
-    !data.language ||
-    !data.selectionUnderstanding
-  ) {
+  if (!data.fullName || !data.gender || !data.age ||
+      !data.residence || !data.whatsapp || !data.nda ||
+      !data.paymentRate || !data.language ||
+      !data.selectionUnderstanding) {
     alert('Please complete all required fields.');
     return;
   }
@@ -118,8 +111,8 @@ async function submitForm() {
 
   const cats = Object.keys(recordings);
 
-  if (!cats.length) {
-    alert('Please record at least one script category.');
+  if (!cats.length || cats.length > 3) {
+    alert('Please record 1 to 3 script categories.');
     return;
   }
 
@@ -127,18 +120,19 @@ async function submitForm() {
   const msg = document.getElementById('message');
 
   btn.disabled = true;
-  let done = 0;
 
   try {
-    for (const category of cats) {
-      msg.textContent = 'Uploading recording ' + (++done) + ' of ' + cats.length + '... Please wait.';
-
+    for (let i = 0; i < cats.length; i++) {
+      const category = cats[i];
       const item = recordings[category];
+
+      msg.textContent = 'Uploading recording ' + (i + 1) +
+        ' of ' + cats.length + '... Please wait.';
 
       const payload = {
         ...data,
         recordings: [{
-          category,
+          category: category,
           mimeType: item.mimeType,
           data: await toDataURL(item.blob)
         }]
@@ -153,19 +147,19 @@ async function submitForm() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw Error(result.error || result.message || 'Upload failed');
+        throw new Error(result.error || result.message || 'Upload failed');
       }
     }
 
     msg.textContent = 'Your application and recordings have been submitted successfully.';
     msg.style.color = 'green';
-    btn.disabled = false;
     btn.textContent = 'Submitted';
 
-  } catch (e) {
-    msg.textContent = 'Submission failed: ' + e.message;
+  } catch (error) {
+    msg.textContent = 'Submission failed: ' + error.message;
     msg.style.color = 'red';
     btn.disabled = false;
   }
 }
+
 </script></body></html>
