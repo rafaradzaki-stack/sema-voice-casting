@@ -167,6 +167,19 @@ Vietnamese:{
 
 const recordings={};const recorders={};const chunks={};const streams={};
 
+
+
+function makeButton(cls, label, fn, id) {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.textContent = label;
+  b.id = id;
+  b.onclick = fn;
+  return b;
+}
+
+const visualizers = {};
+
 function changeLanguage() {
   const lang = document.getElementById('language').value;
   const section = document.getElementById('scriptSection');
@@ -182,38 +195,49 @@ function changeLanguage() {
 
   section.classList.remove('hidden');
 
+  area.style.display = 'grid';
+  area.style.gridTemplateColumns = 'repeat(auto-fit, minmax(220px, 1fr))';
+  area.style.gap = '15px';
+  area.style.alignItems = 'start';
+
   Object.entries(scripts[lang]).forEach(([category, voices], i) => {
     const card = document.createElement('div');
     card.className = 'category';
 
-    const toggle = document.createElement('button');
-    toggle.className = 'primary';
-    toggle.textContent = category;
+    const toggle = makeButton(
+      'primary',
+      category,
+      () => {
+        voiceArea.style.display =
+          voiceArea.style.display === 'none' ? 'block' : 'none';
+      },
+      'category-' + i
+    );
 
     const voiceArea = document.createElement('div');
     voiceArea.style.display = 'none';
-
-    toggle.onclick = () => {
-      voiceArea.style.display =
-        voiceArea.style.display === 'none' ? 'block' : 'none';
-    };
+    voiceArea.style.marginTop = '12px';
 
     Object.entries(voices).forEach(([voiceTimbre, scriptText], j) => {
+      const key = i + '-' + j;
+
       const voiceBox = document.createElement('div');
       voiceBox.className = 'script';
       voiceBox.style.marginTop = '12px';
 
-      const voiceButton = document.createElement('button');
-      voiceButton.className = 'secondary';
-      voiceButton.textContent = voiceTimbre;
+      const voiceButton = makeButton(
+        'secondary',
+        voiceTimbre,
+        () => {
+          scriptBox.style.display =
+            scriptBox.style.display === 'none' ? 'block' : 'none';
+        },
+        'voice-' + key
+      );
 
       const scriptBox = document.createElement('div');
       scriptBox.style.display = 'none';
-
-      voiceButton.onclick = () => {
-        scriptBox.style.display =
-          scriptBox.style.display === 'none' ? 'block' : 'none';
-      };
+      scriptBox.style.marginTop = '10px';
 
       const p = document.createElement('p');
       p.textContent = scriptText;
@@ -223,50 +247,54 @@ function changeLanguage() {
       visualBox.innerHTML = `
         <div class="visualizer-top">
           <span>LIVE AUDIO WAVEFORM</span>
-          <span id="volume-status-${i}-${j}">READY</span>
+          <span id="volume-status-${key}">READY</span>
         </div>
-        <canvas id="wave-${i}-${j}"></canvas>
+        <canvas id="wave-${key}"></canvas>
         <div class="visualizer-bottom">
           <div>
             <div style="color:#94a3b8;font-size:11px">INPUT LEVEL</div>
-            <div class="volume-number" id="volume-percent-${i}-${j}">0%</div>
+            <div class="volume-number" id="volume-percent-${key}">0%</div>
           </div>
-          <div class="volume-badge" id="volume-label-${i}-${j}">Waiting...</div>
+          <div class="volume-badge" id="volume-label-${key}">Waiting...</div>
         </div>
         <div class="volume-track">
-          <div class="volume-fill" id="volume-fill-${i}-${j}"></div>
+          <div class="volume-fill" id="volume-fill-${key}"></div>
         </div>`;
 
       const rec = makeButton(
-        'primary', 'Record',
-        () => startRecording(category, i),
-        'record-' + i
+        'primary',
+        'Record',
+        () => startRecording(category, voiceTimbre, key),
+        'record-' + key
       );
 
       const stop = makeButton(
-        'secondary', 'Stop',
-        () => stopRecording(i),
-        'stop-' + i
+        'secondary',
+        'Stop',
+        () => stopRecording(key),
+        'stop-' + key
       );
       stop.disabled = true;
 
       const play = makeButton(
-        'secondary', 'Play',
-        () => playRecording(category),
-        'play-' + i
+        'secondary',
+        'Play',
+        () => playRecording(key),
+        'play-' + key
       );
       play.disabled = true;
 
       const del = makeButton(
-        'danger', 'Delete',
-        () => deleteRecording(category, i),
-        'delete-' + i
+        'danger',
+        'Delete',
+        () => deleteRecording(key),
+        'delete-' + key
       );
       del.disabled = true;
 
       const status = document.createElement('div');
       status.className = 'status';
-      status.id = 'status-' + i;
+      status.id = 'status-' + key;
       status.textContent = 'No recording yet.';
 
       scriptBox.append(p, visualBox, rec, stop, play, del, status);
@@ -278,11 +306,9 @@ function changeLanguage() {
     area.append(card);
   });
 }
-function makeButton(cls,label,fn,id){const b=document.createElement('button');b.className=cls;b.textContent=label;b.id=id;b.onclick=fn;return b}
-const visualizers = {};
 
-function startVisualizer(stream,i){
-  stopVisualizer(i);
+function startVisualizer(stream, key) {
+  stopVisualizer(key);
 
   const AC = window.AudioContext || window.webkitAudioContext;
   const audio = new AC();
@@ -294,108 +320,324 @@ function startVisualizer(stream,i){
   const source = audio.createMediaStreamSource(stream);
   source.connect(analyser);
 
-  const canvas = document.getElementById('wave-'+i);
+  const canvas = document.getElementById('wave-' + key);
   const ctx = canvas.getContext('2d');
   const data = new Uint8Array(analyser.fftSize);
 
-  const fill = document.getElementById('volume-fill-'+i);
-  const percent = document.getElementById('volume-percent-'+i);
-  const label = document.getElementById('volume-label-'+i);
-  const status = document.getElementById('volume-status-'+i);
+  const fill = document.getElementById('volume-fill-' + key);
+  const percent = document.getElementById('volume-percent-' + key);
+  const label = document.getElementById('volume-label-' + key);
+  const status = document.getElementById('volume-status-' + key);
 
   let active = true;
 
-  function draw(){
-    if(!active) return;
+  function draw() {
+    if (!active) return;
 
     analyser.getByteTimeDomainData(data);
 
     let sum = 0;
-    for(let x of data){
-      let v = (x-128)/128;
-      sum += v*v;
+    for (let x of data) {
+      let v = (x - 128) / 128;
+      sum += v * v;
     }
 
-    let level = Math.min(100,Math.round(Math.sqrt(sum/data.length)*500));
+    let level = Math.min(
+      100,
+      Math.round(Math.sqrt(sum / data.length) * 500)
+    );
 
     let w = canvas.clientWidth;
     let h = canvas.clientHeight;
     let d = window.devicePixelRatio || 1;
 
-    canvas.width = w*d;
-    canvas.height = h*d;
-    ctx.setTransform(d,0,0,d,0,0);
-    ctx.clearRect(0,0,w,h);
+    canvas.width = w * d;
+    canvas.height = h * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, w, h);
 
     ctx.beginPath();
     ctx.strokeStyle = '#60a5fa';
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
 
-    for(let x=0;x<w;x++){
-      let index = Math.floor(x/w*data.length);
-      let y = h/2+((data[index]-128)/128)*h*0.25;
+    for (let x = 0; x < w; x++) {
+      let index = Math.floor(x / w * data.length);
+      let y = h / 2 + ((data[index] - 128) / 128) * h * 0.25;
 
-      if(x===0) ctx.moveTo(x,y);
-      else ctx.lineTo(x,y);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
 
     ctx.stroke();
 
-    percent.textContent = level+'%';
-    fill.style.width = level+'%';
+    percent.textContent = level + '%';
+    fill.style.width = level + '%';
     status.textContent = 'RECORDING';
 
-    if(level<5){
+    if (level < 5) {
       label.textContent = 'Too Low';
       label.style.color = '#fbbf24';
       fill.style.background = '#f59e0b';
-    }else if(level>70){
+    } else if (level > 70) {
       label.textContent = 'Too High';
       label.style.color = '#fca5a5';
       fill.style.background = '#ef4444';
-    }else{
+    } else {
       label.textContent = 'Good Volume';
       label.style.color = '#4ade80';
       fill.style.background = '#60a5fa';
     }
 
-    visualizers[i].frame = requestAnimationFrame(draw);
+    visualizers[key].frame = requestAnimationFrame(draw);
   }
 
-  visualizers[i] = {
+  visualizers[key] = {
     audio,
     source,
-    stop:()=>active=false,
-    frame:null
+    stop: () => active = false,
+    frame: null
   };
 
-  audio.resume().then(()=>{
-    if(active) draw();
+  audio.resume().then(() => {
+    if (active) draw();
   });
 }
 
-function stopVisualizer(i){
-  const v = visualizers[i];
+function stopVisualizer(key) {
+  const v = visualizers[key];
 
-  if(v){
+  if (v) {
     v.stop();
     cancelAnimationFrame(v.frame);
     v.source.disconnect();
     v.audio.close();
-    delete visualizers[i];
+    delete visualizers[key];
   }
-}async function startRecording(category,i){const status=document.getElementById('status-'+i),rec=document.getElementById('record-'+i),stop=document.getElementById('stop-'+i);try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone is unavailable in this browser or page context.');status.textContent='Please allow microphone access...';const stream=await navigator.mediaDevices.getUserMedia({audio:true});streams[i]=stream;
-startVisualizer(stream,i);let type='';if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))type='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/mp4'))type='audio/mp4';const mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);chunks[i]=[];recorders[i]=mr;mr.ondataavailable=e=>{if(e.data?.size)chunks[i].push(e.data)};mr.onstop=async()=>{status.textContent='Converting recording to WAV...';try{const originalBlob=new Blob(chunks[i],{type:mr.mimeType||'audio/webm'});if(!originalBlob.size)throw Error('No audio captured. Please record again.');const wavBlob=await convertToWav(originalBlob);if(wavBlob.size>3.5*1024*1024){delete recordings[category];status.textContent='WAV file is over 3.5 MB. Please record a shorter sample.';document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}else{recordings[category]={blob:wavBlob,mimeType:'audio/wav'};status.textContent='WAV recording ready ('+(wavBlob.size/1024/1024).toFixed(2)+' MB).';document.getElementById('play-'+i).disabled=false;document.getElementById('delete-'+i).disabled=false}}catch(error){delete recordings[category];status.textContent='WAV conversion failed: '+error.message;document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}finally{stopVisualizer(i);if(streams[i]){streams[i].getTracks().forEach(t=>t.stop());delete streams[i]}rec.disabled=false;stop.disabled=true}};mr.start();rec.disabled=true;stop.disabled=false;status.textContent='Recording...'}catch(e){status.textContent='Microphone error: '+e.message;rec.disabled=false;stop.disabled=true;alert('Microphone access failed: '+e.message)}}
-async function convertToWav(blob){const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)throw Error('This browser does not support audio conversion.');const context=new AudioContextClass();try{const decoded=await context.decodeAudioData(await blob.arrayBuffer());const targetRate=16000;const outputLength=Math.ceil(decoded.duration*targetRate);const mono=new Float32Array(outputLength);const channels=decoded.numberOfChannels;for(let ch=0;ch<channels;ch++){const input=decoded.getChannelData(ch);for(let i=0;i<outputLength;i++){const position=i*decoded.sampleRate/targetRate;const index=Math.floor(position);const fraction=position-index;const a=input[Math.min(index,input.length-1)]||0;const b=input[Math.min(index+1,input.length-1)]||0;mono[i]+=(a+(b-a)*fraction)/channels}}const dataBytes=mono.length*2;const buffer=new ArrayBuffer(44+dataBytes);const view=new DataView(buffer);function writeText(offset,text){for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))}writeText(0,'RIFF');view.setUint32(4,36+dataBytes,true);writeText(8,'WAVE');writeText(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,targetRate,true);view.setUint32(28,targetRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);writeText(36,'data');view.setUint32(40,dataBytes,true);let offset=44;for(let i=0;i<mono.length;i++){const sample=Math.max(-1,Math.min(1,mono[i]));view.setInt16(offset,sample<0?sample*0x8000:sample*0x7fff,true);offset+=2}return new Blob([buffer],{type:'audio/wav'})}finally{await context.close()}}
-function stopRecording(i){const r=recorders[i];if(r&&r.state!=='inactive')r.stop()}
-function playRecording(category){const item=recordings[category];if(!item)return;const url=URL.createObjectURL(item.blob),audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);audio.play().catch(()=>alert('Unable to play recording.'))}
-function deleteRecording(category,i){delete recordings[category];document.getElementById('status-'+i).textContent='Recording deleted.';document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}
-function toDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
+}
+
+async function startRecording(category, voiceTimbre, key) {
+  const status = document.getElementById('status-' + key);
+  const rec = document.getElementById('record-' + key);
+  const stop = document.getElementById('stop-' + key);
+
+  if (Object.keys(recordings).length >= 3 && !recordings[key]) {
+    alert('You can submit a maximum of 3 recordings.');
+    return;
+  }
+
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw Error('Microphone is unavailable in this browser or page context.');
+    }
+
+    status.textContent = 'Please allow microphone access...';
+
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    streams[key] = stream;
+
+    startVisualizer(stream, key);
+
+    let type = '';
+
+    if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+      type = 'audio/webm;codecs=opus';
+    } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+      type = 'audio/mp4';
+    }
+
+    const mr = type
+      ? new MediaRecorder(stream, { mimeType: type })
+      : new MediaRecorder(stream);
+
+    chunks[key] = [];
+    recorders[key] = mr;
+
+    mr.ondataavailable = e => {
+      if (e.data?.size) chunks[key].push(e.data);
+    };
+
+    mr.onstop = async () => {
+      status.textContent = 'Converting recording to WAV...';
+
+      try {
+        const originalBlob = new Blob(chunks[key], {
+          type: mr.mimeType || 'audio/webm'
+        });
+
+        if (!originalBlob.size) {
+          throw Error('No audio captured. Please record again.');
+        }
+
+        const wavBlob = await convertToWav(originalBlob);
+
+        if (wavBlob.size > 3.5 * 1024 * 1024) {
+          delete recordings[key];
+          status.textContent = 'WAV file is over 3.5 MB. Please record a shorter sample.';
+          document.getElementById('play-' + key).disabled = true;
+          document.getElementById('delete-' + key).disabled = true;
+        } else {
+          recordings[key] = {
+            category,
+            voiceTimbre,
+            blob: wavBlob,
+            mimeType: 'audio/wav'
+          };
+
+          status.textContent =
+            'WAV recording ready (' +
+            (wavBlob.size / 1024 / 1024).toFixed(2) + ' MB).';
+
+          document.getElementById('play-' + key).disabled = false;
+          document.getElementById('delete-' + key).disabled = false;
+        }
+      } catch (error) {
+        delete recordings[key];
+        status.textContent = 'WAV conversion failed: ' + error.message;
+        document.getElementById('play-' + key).disabled = true;
+        document.getElementById('delete-' + key).disabled = true;
+      } finally {
+        stopVisualizer(key);
+
+        if (streams[key]) {
+          streams[key].getTracks().forEach(t => t.stop());
+          delete streams[key];
+        }
+
+        rec.disabled = false;
+        stop.disabled = true;
+      }
+    };
+
+    mr.start();
+    rec.disabled = true;
+    stop.disabled = false;
+    status.textContent = 'Recording...';
+
+  } catch (e) {
+    status.textContent = 'Microphone error: ' + e.message;
+    rec.disabled = false;
+    stop.disabled = true;
+    alert('Microphone access failed: ' + e.message);
+  }
+}
+
+async function convertToWav(blob) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    throw Error('This browser does not support audio conversion.');
+  }
+
+  const context = new AudioContextClass();
+
+  try {
+    const decoded = await context.decodeAudioData(await blob.arrayBuffer());
+    const targetRate = 16000;
+    const outputLength = Math.ceil(decoded.duration * targetRate);
+    const mono = new Float32Array(outputLength);
+    const channels = decoded.numberOfChannels;
+
+    for (let ch = 0; ch < channels; ch++) {
+      const input = decoded.getChannelData(ch);
+
+      for (let i = 0; i < outputLength; i++) {
+        const position = i * decoded.sampleRate / targetRate;
+        const index = Math.floor(position);
+        const fraction = position - index;
+        const a = input[Math.min(index, input.length - 1)] || 0;
+        const b = input[Math.min(index + 1, input.length - 1)] || 0;
+
+        mono[i] += (a + (b - a) * fraction) / channels;
+      }
+    }
+
+    const dataBytes = mono.length * 2;
+    const buffer = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buffer);
+
+    function writeText(offset, text) {
+      for (let i = 0; i < text.length; i++) {
+        view.setUint8(offset + i, text.charCodeAt(i));
+      }
+    }
+
+    writeText(0, 'RIFF');
+    view.setUint32(4, 36 + dataBytes, true);
+    writeText(8, 'WAVE');
+    writeText(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeText(36, 'data');
+    view.setUint32(40, dataBytes, true);
+
+    let offset = 44;
+
+    for (let i = 0; i < mono.length; i++) {
+      const sample = Math.max(-1, Math.min(1, mono[i]));
+      view.setInt16(
+        offset,
+        sample < 0 ? sample * 0x8000 : sample * 0x7fff,
+        true
+      );
+      offset += 2;
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+
+  } finally {
+    await context.close();
+  }
+}
+
+function stopRecording(key) {
+  const r = recorders[key];
+
+  if (r && r.state !== 'inactive') {
+    r.stop();
+  }
+}
+
+function playRecording(key) {
+  const item = recordings[key];
+  if (!item) return;
+
+  const url = URL.createObjectURL(item.blob);
+  const audio = new Audio(url);
+
+  audio.onended = () => URL.revokeObjectURL(url);
+  audio.play().catch(() => alert('Unable to play recording.'));
+}
+
+function deleteRecording(key) {
+  delete recordings[key];
+
+  document.getElementById('status-' + key).textContent =
+    'Recording deleted.';
+
+  document.getElementById('play-' + key).disabled = true;
+  document.getElementById('delete-' + key).disabled = true;
+}
+
+function toDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
 
 async function submitForm() {
   const v = id => document.getElementById(id).value.trim();
-const referralFromURL = new URLSearchParams(window.location.search).get('ref') || '';
+  const referralFromURL =
+    new URLSearchParams(window.location.search).get('ref') || '';
+
   const data = {
     fullName: v('fullName'),
     gender: v('gender'),
@@ -410,10 +652,12 @@ const referralFromURL = new URLSearchParams(window.location.search).get('ref') |
     language: v('language')
   };
 
-  if (!data.fullName || !data.gender || !data.age ||
-      !data.residence || !data.whatsapp || !data.nda ||
-      !data.paymentRate || !data.language ||
-      !data.selectionUnderstanding) {
+  if (
+    !data.fullName || !data.gender || !data.age ||
+    !data.residence || !data.whatsapp || !data.nda ||
+    !data.paymentRate || !data.language ||
+    !data.selectionUnderstanding
+  ) {
     alert('Please complete all required fields.');
     return;
   }
@@ -428,10 +672,10 @@ const referralFromURL = new URLSearchParams(window.location.search).get('ref') |
     return;
   }
 
-  const cats = Object.keys(recordings);
+  const items = Object.values(recordings);
 
-  if (!cats.length || cats.length > 3) {
-    alert('Please record 1 to 3 script categories.');
+  if (!items.length || items.length > 3) {
+    alert('Please record 1 to 3 scripts. Maximum 3 recordings.');
     return;
   }
 
@@ -441,17 +685,18 @@ const referralFromURL = new URLSearchParams(window.location.search).get('ref') |
   btn.disabled = true;
 
   try {
-    for (let i = 0; i < cats.length; i++) {
-      const category = cats[i];
-      const item = recordings[category];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
 
-      msg.textContent = 'Uploading recording ' + (i + 1) +
-        ' of ' + cats.length + '... Please wait.';
+      msg.textContent =
+        'Uploading recording ' + (i + 1) +
+        ' of ' + items.length + '... Please wait.';
 
       const payload = {
         ...data,
         recordings: [{
-          category: category,
+          category: item.category,
+          voiceTimbre: item.voiceTimbre,
           mimeType: item.mimeType,
           data: await toDataURL(item.blob)
         }]
@@ -466,18 +711,20 @@ const referralFromURL = new URLSearchParams(window.location.search).get('ref') |
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error || result.message || 'Upload failed');
+        throw new Error(
+          result.error || result.message || 'Upload failed'
+        );
       }
     }
 
     document.body.innerHTML = `
-  <div style="max-width:500px;margin:100px auto;padding:30px;text-align:center;font-family:Arial,sans-serif;">
-    <h1 style="color:#16a34a;">✓ Submission Successful!</h1>
-    <p>Thank you for submitting your application to SEMA.</p>
-    <p>Your information and voice recordings have been received successfully.</p>
-    <p>We appreciate your time and effort!</p>
-  </div>
-`;
+      <div style="max-width:500px;margin:100px auto;padding:30px;text-align:center;font-family:Arial,sans-serif;">
+        <h1 style="color:#16a34a;">✓ Submission Successful!</h1>
+        <p>Thank you for submitting your application to SEMA.</p>
+        <p>Your information and voice recordings have been received successfully.</p>
+        <p>We appreciate your time and effort!</p>
+      </div>
+    `;
 
   } catch (error) {
     msg.textContent = 'Submission failed: ' + error.message;
@@ -485,144 +732,6 @@ const referralFromURL = new URLSearchParams(window.location.search).get('ref') |
     btn.disabled = false;
   }
 }
-
-const translations = {
-  vi: {
-    "SEMA Voice Talent Casting": "Tuyển chọn giọng nói SEMA",
-    "Please complete your information and submit your voice recordings. Read the instructions carefully before starting.": "Vui lòng điền thông tin và gửi bản ghi âm giọng nói của bạn. Hãy đọc kỹ hướng dẫn trước khi bắt đầu.",
-    "Important:": "Quan trọng:",
-    "Please read the NDA before confirming your agreement. Your recording will only be submitted for client review after your confirmation.": "Vui lòng đọc NDA trước khi xác nhận đồng ý. Bản ghi âm chỉ được gửi cho khách hàng xem xét sau khi bạn xác nhận.",
-    "Read NDA": "Đọc NDA",
-    "Read Casting Details": "Đọc thông tin tuyển chọn",
-    "1. Personal Information": "1. Thông tin cá nhân",
-    "Full Name *": "Họ và tên *",
-    "Enter your full name": "Nhập họ và tên",
-    "Gender *": "Giới tính *",
-    "Select gender": "Chọn giới tính",
-    "Male": "Nam",
-    "Female": "Nữ",
-    "Other": "Khác",
-    "Age *": "Tuổi *",
-    "Enter your age": "Nhập tuổi",
-    "Place of Residence *": "Nơi cư trú *",
-    "Example: Kuala Lumpur": "Ví dụ: Kuala Lumpur",
-    "WhatsApp Number (with country code) *": "Số WhatsApp *",
-    "Example: wa.me/60123456789": "Ví dụ: wa.me/60123456789",
-    "Alternative Social Media / Messaging Username": "Tên tài khoản mạng xã hội / ứng dụng nhắn tin khác",
-    "Example: Instagram @username": "Ví dụ: Instagram @username",
-    "2. NDA Confirmation": "2. Xác nhận NDA",
-    "Have you read and understood the NDA?": "Bạn đã đọc và hiểu NDA chưa?",
-    "Select your answer": "Chọn câu trả lời",
-    "Yes, I have read and understood the NDA": "Có, tôi đã đọc và hiểu NDA",
-    "No": "Không",
-    "Expected Payment Rate (USD per finished hour) *": "Mức thù lao mong muốn (USD mỗi giờ thành phẩm) *",
-    "Example: USD ... / finished hour": "Ví dụ: USD ... / giờ thành phẩm",
-    "3. Selection Process & Confirmation": "3. Quy trình tuyển chọn và xác nhận",
-    "Client Selection:": "Lựa chọn của khách hàng:",
-    " If the client selects you, the SEMA team will contact you through WhatsApp. If you are not selected, you will not receive a notification.": " Nếu khách hàng chọn bạn, đội ngũ SEMA sẽ liên hệ qua WhatsApp. Nếu không được chọn, bạn sẽ không nhận được thông báo.",
-    "Review Timeline:": "Thời gian đánh giá:",
-    " The review timeline has not been confirmed yet. It may take one month or longer, depending on the client's review process. Thank you for your patience.": " Thời gian đánh giá hiện chưa được xác nhận. Quá trình này có thể mất một tháng hoặc lâu hơn, tùy thuộc vào quy trình đánh giá của khách hàng. Cảm ơn bạn đã kiên nhẫn chờ đợi.",
-    "Do you understand the selection process above? *": "Bạn có hiểu quy trình tuyển chọn ở trên không? *",
-    "Please select": "Vui lòng chọn",
-    "Yes, I understand": "Có, tôi hiểu",
-    "No, I do not understand": "Không, tôi không hiểu",
-    "4. Casting Language": "4. Ngôn ngữ tuyển chọn",
-    "Select Language *": "Chọn ngôn ngữ *",
-    "Select language": "Chọn ngôn ngữ",
-    "5. Voice Recording": "5. Ghi âm giọng nói",
-    "A Few Tips Before Recording": "Một vài lưu ý trước khi ghi âm",
-    "Please record in a quiet environment with no background noise. Take your time to practice the script before recording.": "Vui lòng ghi âm ở nơi yên tĩnh, không có tiếng ồn nền. Hãy dành thời gian luyện tập kịch bản trước khi ghi âm.",
-    "Give it your best effort and let your voice shine! This could be the beginning of a great opportunity for you. We look forward to hearing your best performance!": "Hãy cố gắng hết sức và thể hiện giọng nói của bạn! Đây có thể là khởi đầu cho một cơ hội tuyệt vời. Chúng tôi mong chờ phần thể hiện tốt nhất của bạn!",
-    "Select a script category below. The script will appear after you click the category.": "Chọn một danh mục kịch bản bên dưới. Kịch bản sẽ xuất hiện sau khi bạn nhấn vào danh mục.",
-    "You can submit up to three recordings, one for each category.": "Bạn có thể gửi tối đa ba bản ghi âm, mỗi bản thuộc một danh mục.",
-    "Submit Application": "Gửi hồ sơ",
-    "Record": "Ghi âm",
-    "Stop": "Dừng",
-    "Play": "Phát",
-    "Delete": "Xóa",
-    "No recording yet.": "Chưa có bản ghi âm.",
-    "Recording...": "Đang ghi âm...",
-    "Recording deleted.": "Đã xóa bản ghi âm.",
-    "Please allow microphone access...": "Vui lòng cho phép truy cập micrô...",
-    "Converting recording to WAV...": "Đang chuyển đổi bản ghi âm sang WAV...",
-    "WAV file is over 3.5 MB. Please record a shorter sample.": "Tệp WAV vượt quá 3,5 MB. Vui lòng ghi âm một đoạn ngắn hơn.",
-    "Uploading recording ": "Đang tải bản ghi âm ",
-    " of ": " trên ",
-    "... Please wait.": "... Vui lòng chờ.",
-    "✓ Submission Successful!": "✓ Gửi hồ sơ thành công!",
-    "Thank you for submitting your application to SEMA.": "Cảm ơn bạn đã gửi hồ sơ đến SEMA.",
-    "Your information and voice recordings have been received successfully.": "Chúng tôi đã nhận được thông tin và bản ghi âm của bạn.",
-    "We appreciate your time and effort!": "Chúng tôi rất trân trọng thời gian và nỗ lực của bạn!"
-  },
-
-  ms: {
-    "SEMA Voice Talent Casting": "Pengambilan Bakat Suara SEMA",
-    "Please complete your information and submit your voice recordings. Read the instructions carefully before starting.": "Sila lengkapkan maklumat anda dan hantar rakaman suara. Baca arahan dengan teliti sebelum memulakan.",
-    "Important:": "Penting:",
-    "Please read the NDA before confirming your agreement. Your recording will only be submitted for client review after your confirmation.": "Sila baca NDA sebelum mengesahkan persetujuan anda. Rakaman anda hanya akan dihantar kepada pelanggan untuk semakan selepas pengesahan anda.",
-    "Read NDA": "Baca NDA",
-    "Read Casting Details": "Baca Maklumat Pengambilan",
-    "1. Personal Information": "1. Maklumat Peribadi",
-    "Full Name *": "Nama Penuh *",
-    "Enter your full name": "Masukkan nama penuh anda",
-    "Gender *": "Jantina *",
-    "Select gender": "Pilih jantina",
-    "Male": "Lelaki",
-    "Female": "Perempuan",
-    "Other": "Lain-lain",
-    "Age *": "Umur *",
-    "Enter your age": "Masukkan umur anda",
-    "Place of Residence *": "Tempat Tinggal *",
-    "Example: Kuala Lumpur": "Contoh: Kuala Lumpur",
-    "WhatsApp Number *": "Nombor WhatsApp *",
-    "Example: wa.me/60123456789": "Contoh: wa.me/60123456789",
-    "Alternative Social Media / Messaging Username": "Nama Pengguna Media Sosial / Aplikasi Mesej Alternatif",
-    "Example: Instagram @username": "Contoh: Instagram @username",
-    "2. NDA Confirmation": "2. Pengesahan NDA",
-    "Have you read and understood the NDA?": "Adakah anda telah membaca dan memahami NDA?",
-    "Select your answer": "Pilih jawapan anda",
-    "Yes, I have read and understood the NDA": "Ya, saya telah membaca dan memahami NDA",
-    "No": "Tidak",
-    "Expected Payment Rate (USD per finished hour) *": "Kadar Bayaran yang Dijangka (USD bagi setiap jam rakaman siap) *",
-    "Example: USD ... / finished hour": "Contoh: USD ... / jam rakaman siap",
-    "3. Selection Process & Confirmation": "3. Proses Pemilihan dan Pengesahan",
-    "Client Selection:": "Pemilihan Pelanggan:",
-    " If the client selects you, the SEMA team will contact you through WhatsApp. If you are not selected, you will not receive a notification.": " Jika pelanggan memilih anda, pasukan SEMA akan menghubungi anda melalui WhatsApp. Jika anda tidak terpilih, anda tidak akan menerima pemberitahuan.",
-    "Review Timeline:": "Tempoh Semakan:",
-    " The review timeline has not been confirmed yet. It may take one month or longer, depending on the client's review process. Thank you for your patience.": " Tempoh semakan masih belum disahkan. Proses ini mungkin mengambil masa sebulan atau lebih, bergantung pada proses semakan pelanggan. Terima kasih atas kesabaran anda.",
-    "Do you understand the selection process above? *": "Adakah anda memahami proses pemilihan di atas? *",
-    "Please select": "Sila pilih",
-    "Yes, I understand": "Ya, saya faham",
-    "No, I do not understand": "Tidak, saya tidak faham",
-    "4. Casting Language": "4. Bahasa Rakaman",
-    "Select Language *": "Pilih Bahasa *",
-    "Select language": "Pilih bahasa",
-    "5. Voice Recording": "5. Rakaman Suara",
-    "A Few Tips Before Recording": "Beberapa Panduan Sebelum Merakam",
-    "Please record in a quiet environment with no background noise. Take your time to practice the script before recording.": "Sila rakam di tempat yang tenang tanpa bunyi latar belakang. Luangkan masa untuk berlatih membaca skrip sebelum merakam.",
-    "Give it your best effort and let your voice shine! This could be the beginning of a great opportunity for you. We look forward to hearing your best performance!": "Berikan usaha terbaik anda dan tonjolkan suara anda! Ini mungkin permulaan kepada peluang yang hebat untuk anda. Kami tidak sabar untuk mendengar persembahan terbaik anda!",
-    "Select a script category below. The script will appear after you click the category.": "Pilih kategori skrip di bawah. Skrip akan dipaparkan selepas anda menekan kategori tersebut.",
-    "You can submit up to three recordings, one for each category.": "Anda boleh menghantar sehingga tiga rakaman, satu bagi setiap kategori.",
-    "Submit Application": "Hantar Permohonan",
-    "Record": "Rakam",
-    "Stop": "Berhenti",
-    "Play": "Mainkan",
-    "Delete": "Padam",
-    "No recording yet.": "Belum ada rakaman.",
-    "Recording...": "Sedang merakam...",
-    "Recording deleted.": "Rakaman telah dipadam.",
-    "Please allow microphone access...": "Sila benarkan akses mikrofon...",
-    "Converting recording to WAV...": "Sedang menukar rakaman kepada WAV...",
-    "WAV file is over 3.5 MB. Please record a shorter sample.": "Fail WAV melebihi 3.5 MB. Sila rakam sampel yang lebih pendek.",
-    "Uploading recording ": "Sedang memuat naik rakaman ",
-    " of ": " daripada ",
-    "... Please wait.": "... Sila tunggu.",
-    "✓ Submission Successful!": "✓ Permohonan Berjaya Dihantar!",
-    "Thank you for submitting your application to SEMA.": "Terima kasih kerana menghantar permohonan kepada SEMA.",
-    "Your information and voice recordings have been received successfully.": "Maklumat dan rakaman suara anda telah berjaya diterima.",
-    "We appreciate your time and effort!": "Kami menghargai masa dan usaha anda!"
-  }
-};
 
 const originalTexts = new WeakMap();
 
