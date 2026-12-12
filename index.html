@@ -643,6 +643,8 @@ function toDataURL(blob) {
   });
 }
 
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwlJJx_KRi0kraq_z82dQSYLqh0jRZiNEZeumzN3Okue8MPe-5793QuSDE0sYj5Dfp9/exec';
+
 async function submitForm() {
   const v = id => document.getElementById(id).value.trim();
   const referralFromURL =
@@ -712,13 +714,21 @@ async function submitForm() {
         }]
       };
 
-      const response = await fetch('/.netlify/functions/submit', {
+      // Kirim langsung ke Google Apps Script (tanpa Netlify Function).
+      // Content-Type text/plain dipakai agar browser tidak mengirim preflight CORS.
+      const response = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow'
       });
 
-      const result = await response.json();
+      let result;
+      try {
+        result = await response.json();
+      } catch (e) {
+        throw new Error('Respons server tidak valid. Pastikan Apps Script sudah di-deploy dengan akses Anyone.');
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(
