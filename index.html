@@ -6,6 +6,14 @@
 <title>VO Audition Project - Audiobook</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:18px;background:#f4f5f7;color:#222;font-family:Arial,sans-serif}.container{max-width:720px;margin:18px auto;background:#fff;padding:26px;border-radius:14px;box-shadow:0 3px 15px #0001}h1{font-size:25px;margin-top:0}h2{font-size:19px;margin-top:28px}p{line-height:1.6;color:#555}label{display:block;font-weight:bold;margin:16px 0 7px}input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;font-size:15px;background:#fff}button{padding:11px 16px;border:0;border-radius:7px;cursor:pointer;font-size:14px;margin:5px 4px 5px 0}button:disabled{opacity:.45;cursor:not-allowed}.primary,.submit{background:#202d50;color:#fff}.secondary{background:#e9edf4;color:#222}.danger{background:#ffe7e7;color:#a40000}.category{border:1px solid #ddd;border-radius:10px;padding:16px;margin:12px 0}.script{display:none;margin-top:14px;padding:14px;background:#f6f7fa;border-radius:8px;line-height:1.8;white-space:pre-wrap}.status{margin-top:10px;font-size:14px;color:#555}.notice{padding:13px;background:#f1f4fa;border-radius:8px;font-size:14px;line-height:1.6}.submit{width:100%;margin-top:25px;padding:15px;font-weight:bold;font-size:16px}.hidden{display:none}a{color:#254b9b}@media(max-width:600px){body{padding:8px}.container{padding:18px;margin:8px auto}}
+.visualizer{margin:15px 0;padding:18px;background:linear-gradient(145deg,#111c32,#1c2c49);border-radius:14px}
+.visualizer-top{display:flex;justify-content:space-between;color:#cbd5e1;font-size:11px;letter-spacing:1px;margin-bottom:15px}
+.visualizer canvas{width:100%;height:75px;display:block}
+.visualizer-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.volume-number{font-size:25px;color:white;font-weight:bold}
+.volume-badge{font-size:12px;padding:8px 12px;border-radius:8px;background:#173c35;color:#4ade80}
+.volume-track{height:5px;background:#334155;border-radius:10px;margin-top:12px;overflow:hidden}
+.volume-fill{height:100%;width:0;background:#60a5fa;transition:width .1s}
 </style>
 </head>
 <body>
@@ -71,14 +79,195 @@
 <button class="submit" id="submitBtn" onclick="submitForm()">Submit Application</button><div id="message" class="status"></div>
 </div>
 <script>
+
 const scripts={
-Malay:{"General Narrator":`Cahaya bulan yang dingin menyinari halaman yang sunyi. Bayu malam bertiup lembut menyapa bunga-bunga, menghapus kelembutan kenangan hari-hari yang lalu. Perasaan kasih yang sekian lama terpendam jauh di lubuk hatinya akhirnya hancur sepenuhnya akibat belenggu keangkuhan dan prasangka. Berdiri dalam dinginnya malam, Elizabeth merenung lelaki angkuh yang berada di hadapannya. Kelembutan di matanya semakin lama semakin pudar, sehingga yang tinggal hanyalah pandangan dingin tanpa perasaan dan kesedihan yang terpendam.`,"Epic Narrator":`Sebelum fajar menyingsing, kawasan padang ais di utara sudah pun bergema dengan paluan gendang perang. Banjaran gunung kelihatan di kaki langit seperti binatang purba yang sedang mengendap. Puluhan ribu obor menerangi tembok kota lama, seolah-olah bintang-bintang telah jatuh ke bumi. Para penunggang naga membelah awan, sayap mereka menggelapkan seluruh lembah.`,"Character Monologue":`“Perhatikan mana aku!” jerit watak tank itu. “Aku dah tak mampu menahan mereka lebih lama lagi!”\n\n“Raksasa celaka itu sangat berbahaya! Lena, cepat! Tolong aku keluar daripada situasi ini!” tambah watak tank itu.\n\n“Kita mesti keluar dari perangkap ini dengan segera, kalau tidak, kita semua akan berakhir di neraka selama-lamanya!”`},
-Vietnamese:{"General Narrator":`Ánh trăng lạnh lẽo tràn xuống khoảng sân yên tĩnh. Làn gió đêm khẽ lướt qua những đóa hoa, làm phai nhạt đi sự dịu dàng của những ngày tháng đã qua. Tình cảm thầm kín bị chôn sâu từ lâu trong trái tim nàng hoàn toàn tan vỡ dưới gông cùm của sự kiêu ngạo và định kiến. Đứng giữa màn đêm se lạnh, Elizabeth nhìn chằm chằm vào người đàn ông ngạo mạn trước mặt. Sự dịu dàng trong ánh mắt nàng dần dần biến mất, chỉ còn lại vẻ lạnh lùng, xa cách và nỗi buồn bị kìm nén.`,"Epic Narrator":`Trước khi bình minh ló dạng, những cánh đồng băng giá ở phương Bắc đã bừng tỉnh trong tiếng trống trận. Những ngọn núi ẩn hiện nơi đường chân trời, tựa như những con thú cổ đại đang phủ phục, trong khi hàng vạn ngọn đuốc thắp sáng những bức tường thành cổ, tựa như muôn vàn vì sao đã rơi xuống mặt đất. Những kỵ sĩ cưỡi rồng xé toạc tầng mây, đôi cánh của họ phủ bóng đen xuống toàn bộ thung lũng.`,"Character Monologue":`“Coi chừng mana của tôi!” nhân vật tanker hét lên. “Tôi không thể cầm chân chúng lâu hơn được nữa!”\n\n“Con quái vật chết tiệt đó nguy hiểm quá! Lena, mau lên và giúp tôi thoát khỏi tình huống này!” nhân vật tanker nói thêm.\n\n“Chúng ta phải thoát khỏi cái bẫy này ngay lập tức, nếu không tất cả chúng ta sẽ kết thúc trong địa ngục mãi mãi!”`}
+Malay:{
+"General Narrator":`Cahaya bulan yang dingin menyinari halaman yang sunyi. Bayu malam bertiup lembut menyapa bunga-bunga, menghapus kelembutan kenangan hari-hari yang lalu. Perasaan kasih yang sekian lama terpendam jauh di lubuk hatinya akhirnya hancur sepenuhnya akibat belenggu keangkuhan dan prasangka. Berdiri dalam dinginnya malam, Elizabeth merenung lelaki angkuh yang berada di hadapannya. Kelembutan di matanya semakin lama semakin pudar, sehingga yang tinggal hanyalah pandangan dingin tanpa perasaan dan kesedihan yang terpendam.`,
+
+"Epic Narrator":`Sebelum fajar menyingsing, kawasan padang ais di utara sudah pun bergema dengan paluan gendang perang. Banjaran gunung kelihatan di kaki langit seperti binatang purba yang sedang mengendap. Puluhan ribu obor menerangi tembok kota lama, seolah-olah bintang-bintang telah jatuh ke bumi. Para penunggang naga membelah awan, sayap mereka menggelapkan seluruh lembah.`,
+
+"Character Monologue":`“Perhatikan mana aku!” jerit watak tank itu. “Aku dah tak mampu menahan mereka lebih lama lagi!”
+
+“Raksasa celaka itu sangat berbahaya! Lena, cepat! Tolong aku keluar daripada situasi ini!” tambah watak tank itu.
+
+“Kita mesti keluar dari perangkap ini dengan segera, kalau tidak, kita semua akan berakhir di neraka selama-lamanya!”`,
+
+"Freetalk":`Hai semua! Apa khabar hari ini? Saya harap anda semua berada dalam keadaan sihat dan ceria. Hari ini saya ingin berkongsi sedikit pengalaman tentang rutin harian saya. Biasanya, saya akan bangun awal pagi, menikmati secawan kopi dan merancang aktiviti sepanjang hari. Walaupun perkara ini nampak biasa, saya percaya bahawa memulakan hari dengan suasana yang positif boleh memberikan semangat untuk melakukan yang terbaik.`,
+
+"Customer Service":`Selamat sejahtera! Terima kasih kerana menghubungi khidmat pelanggan kami. Nama saya Aina dan saya sedia membantu anda hari ini. Boleh saya tahu masalah yang sedang anda hadapi? Jangan risau, kami akan cuba membantu menyelesaikan masalah anda secepat mungkin. Terima kasih atas kesabaran dan kepercayaan anda terhadap perkhidmatan kami.`,
+
+"Audiobook":`Pada suatu pagi yang indah, seorang gadis bernama Sofia berjalan menyusuri sebuah lorong kecil yang dipenuhi bunga berwarna-warni. Dia membawa sebuah buku lama yang diwarisi daripada neneknya. Setiap halaman buku itu menyimpan kisah yang berbeza, penuh dengan pengajaran tentang keberanian, persahabatan dan kasih sayang. Sofia tersenyum sambil membuka halaman seterusnya, tidak sabar untuk mengetahui pengembaraan yang menantinya.`,
+
+"Voice Assistant":`Hai! Selamat datang. Saya boleh membantu anda menguruskan aktiviti harian dengan lebih mudah. Anda boleh meminta saya menetapkan peringatan, menyemak cuaca atau mencari maklumat yang diperlukan. Untuk memulakan, sila beritahu saya apa yang anda ingin lakukan hari ini. Saya sentiasa bersedia untuk membantu anda.`,
+
+"Emotional Support":`Hei, tidak mengapa jika hari ini terasa sedikit sukar. Anda tidak perlu memaksa diri untuk menyelesaikan semuanya sekaligus. Ambillah masa untuk berehat, tarik nafas perlahan-lahan dan berikan ruang kepada diri sendiri. Ingat, setiap langkah kecil tetap merupakan satu kemajuan. Anda sudah berusaha sebaik mungkin, dan itu juga sesuatu yang patut anda hargai.`,
+
+"ASMR":`Hai... selamat datang ke ruang yang tenang ini. Sekarang, cuba duduk dengan selesa... lepaskan segala ketegangan di bahu anda. Tarik nafas perlahan-lahan... dan hembuskan dengan lembut. Dengarkan bunyi hujan yang turun di luar tingkap... titisan air yang menyentuh permukaan daun... satu demi satu. Biarkan fikiran anda menjadi lebih tenang... dan nikmati saat ini.`,
+
+"Education":`Hari ini kita akan mempelajari satu topik yang menarik, iaitu kepentingan menjaga alam sekitar. Alam sekitar membekalkan udara, air dan sumber makanan yang diperlukan oleh semua hidupan. Oleh itu, kita perlu mengamalkan tabiat seperti mengitar semula, mengurangkan penggunaan plastik dan menjimatkan tenaga. Setiap tindakan kecil yang kita lakukan mampu memberikan kesan positif kepada bumi.`,
+
+"E-commerce Live Streaming":`Hai semua! Selamat datang ke sesi siaran langsung kami! Hari ini kami ada tawaran istimewa untuk anda. Lihat produk ini, reka bentuknya sangat menarik dan bahannya berkualiti tinggi. Ia sangat sesuai digunakan setiap hari. Harga asal ialah seratus ringgit, tetapi hari ini anda boleh mendapatkannya dengan harga hanya enam puluh sembilan ringgit! Jangan lepaskan peluang ini. Tekan butang beli sekarang sebelum stok habis!`,
+
+"Advertisement":`Ingin menikmati pengalaman yang lebih selesa setiap hari? Perkenalkan produk baharu kami yang direka khas untuk memenuhi keperluan anda. Dengan reka bentuk moden, kualiti yang dipercayai dan penggunaan yang mudah, ia merupakan pilihan yang tepat untuk gaya hidup anda. Dapatkan sekarang dan nikmati tawaran istimewa kami. Kualiti terbaik, pilihan bijak!`,
+
+"News":`Selamat pagi. Berikut merupakan berita terkini untuk anda. Kerajaan telah mengumumkan beberapa inisiatif baharu bagi meningkatkan kemudahan pengangkutan awam di kawasan bandar. Inisiatif ini dijangka dapat mengurangkan kesesakan lalu lintas serta memudahkan pergerakan penduduk. Orang ramai digalakkan untuk menggunakan pengangkutan awam sebagai alternatif yang lebih mesra alam. Itu sahaja laporan berita setakat ini.`,
+
+"Video Dubbing":`“Tunggu! Jangan pergi dulu!”
+
+“Apa yang awak mahu daripada saya? Saya sudah berikan segala-galanya!”
+
+“Saya tahu awak sedang marah, tetapi tolong dengar penjelasan saya dahulu.”
+
+“Tidak! Saya sudah terlalu lama mempercayai kata-kata awak. Kali ini, saya mahu awak buktikan semuanya melalui tindakan, bukan sekadar janji!”`,
+
+"Special Voice":`Perhatian kepada semua penduduk! Amaran kecemasan telah diaktifkan. Sila bertenang dan ikut arahan pihak berkuasa. Semua individu diminta bergerak ke kawasan keselamatan yang telah ditetapkan. Jangan gunakan lif dan pastikan laluan keluar tidak terhalang. Sekali lagi, sila bertenang dan utamakan keselamatan diri serta orang di sekeliling anda.`,
+
+"Content Sharing/Knowledge Sharing":`Tahukah anda bahawa tidur yang mencukupi memainkan peranan penting dalam mengekalkan kesihatan tubuh badan? Ketika tidur, badan kita menjalankan pelbagai proses pemulihan, termasuk memperbaiki sel dan menguatkan sistem imun. Bagi kebanyakan orang dewasa, tidur selama tujuh hingga sembilan jam setiap malam sangat disarankan. Oleh itu, pastikan anda mempunyai jadual tidur yang teratur untuk menjaga kesihatan fizikal dan mental.`
+},
+
+Vietnamese:{
+"General Narrator":`Ánh trăng lạnh lẽo tràn xuống khoảng sân yên tĩnh. Làn gió đêm khẽ lướt qua những đóa hoa, làm phai nhạt đi sự dịu dàng của những ngày tháng đã qua. Tình cảm thầm kín bị chôn sâu từ lâu trong trái tim nàng hoàn toàn tan vỡ dưới gông cùm của sự kiêu ngạo và định kiến. Đứng giữa màn đêm se lạnh, Elizabeth nhìn chằm chằm vào người đàn ông ngạo mạn trước mặt. Sự dịu dàng trong ánh mắt nàng dần dần biến mất, chỉ còn lại vẻ lạnh lùng, xa cách và nỗi buồn bị kìm nén.`,
+
+"Epic Narrator":`Trước khi bình minh ló dạng, những cánh đồng băng giá ở phương Bắc đã bừng tỉnh trong tiếng trống trận. Những ngọn núi ẩn hiện nơi đường chân trời, tựa như những con thú cổ đại đang phủ phục, trong khi hàng vạn ngọn đuốc thắp sáng những bức tường thành cổ, tựa như muôn vàn vì sao đã rơi xuống mặt đất. Những kỵ sĩ cưỡi rồng xé toạc tầng mây, đôi cánh của họ phủ bóng đen xuống toàn bộ thung lũng.`,
+
+"Character Monologue":`“Coi chừng mana của tôi!” nhân vật tanker hét lên. “Tôi không thể cầm chân chúng lâu hơn được nữa!”
+
+“Con quái vật chết tiệt đó nguy hiểm quá! Lena, mau lên và giúp tôi thoát khỏi tình huống này!” nhân vật tanker nói thêm.
+
+“Chúng ta phải thoát khỏi cái bẫy này ngay lập tức, nếu không tất cả chúng ta sẽ kết thúc trong địa ngục mãi mãi!”`
+}
 };
+
 const recordings={};const recorders={};const chunks={};const streams={};
-function changeLanguage(){const lang=document.getElementById('language').value,section=document.getElementById('scriptSection'),area=document.getElementById('categories');Object.keys(recordings).forEach(k=>delete recordings[k]);area.innerHTML='';if(!lang){section.classList.add('hidden');return}section.classList.remove('hidden');Object.entries(scripts[lang]).forEach(([category,script],i)=>{const card=document.createElement('div');card.className='category';const toggle=document.createElement('button');toggle.className='primary';toggle.textContent=category;toggle.onclick=()=>{scriptBox.style.display='block'};const scriptBox=document.createElement('div');scriptBox.className='script';const p=document.createElement('p');p.textContent=script;const rec=makeButton('primary','Record',()=>startRecording(category,i),'record-'+i);const stop=makeButton('secondary','Stop',()=>stopRecording(i),'stop-'+i);stop.disabled=true;const play=makeButton('secondary','Play',()=>playRecording(category),'play-'+i);play.disabled=true;const del=makeButton('danger','Delete',()=>deleteRecording(category,i),'delete-'+i);del.disabled=true;const status=document.createElement('div');status.className='status';status.id='status-'+i;status.textContent='No recording yet.';scriptBox.append(p,rec,stop,play,del,status);card.append(toggle,scriptBox);area.append(card)})}
+function changeLanguage(){const lang=document.getElementById('language').value,section=document.getElementById('scriptSection'),area=document.getElementById('categories');Object.keys(recordings).forEach(k=>delete recordings[k]);area.innerHTML='';if(!lang){section.classList.add('hidden');return}section.classList.remove('hidden');Object.entries(scripts[lang]).forEach(([category,script],i)=>{const card=document.createElement('div');card.className='category';const toggle=document.createElement('button');toggle.className='primary';toggle.textContent=category;toggle.onclick=()=>{scriptBox.style.display='block'};const scriptBox=document.createElement('div');scriptBox.className='script';const p=document.createElement('p');p.textContent=script;
+
+const visualBox=document.createElement('div');
+visualBox.className='visualizer';
+visualBox.innerHTML=`
+<div class="visualizer-top">
+<span>LIVE AUDIO WAVEFORM</span>
+<span id="volume-status-${i}">READY</span>
+</div>
+<canvas id="wave-${i}"></canvas>
+<div class="visualizer-bottom">
+<div>
+<div style="color:#94a3b8;font-size:11px">INPUT LEVEL</div>
+<div class="volume-number" id="volume-percent-${i}">0%</div>
+</div>
+<div class="volume-badge" id="volume-label-${i}">Waiting...</div>
+</div>
+<div class="volume-track">
+<div class="volume-fill" id="volume-fill-${i}"></div>
+</div>`;const rec=makeButton('primary','Record',()=>startRecording(category,i),'record-'+i);const stop=makeButton('secondary','Stop',()=>stopRecording(i),'stop-'+i);stop.disabled=true;const play=makeButton('secondary','Play',()=>playRecording(category),'play-'+i);play.disabled=true;const del=makeButton('danger','Delete',()=>deleteRecording(category,i),'delete-'+i);del.disabled=true;const status=document.createElement('div');status.className='status';status.id='status-'+i;status.textContent='No recording yet.';scriptBox.append(p,visualBox,rec,stop,play,del,status);card.append(toggle,scriptBox);area.append(card)})}
 function makeButton(cls,label,fn,id){const b=document.createElement('button');b.className=cls;b.textContent=label;b.id=id;b.onclick=fn;return b}
-async function startRecording(category,i){const status=document.getElementById('status-'+i),rec=document.getElementById('record-'+i),stop=document.getElementById('stop-'+i);try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone is unavailable in this browser or page context.');status.textContent='Please allow microphone access...';const stream=await navigator.mediaDevices.getUserMedia({audio:true});streams[i]=stream;let type='';if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))type='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/mp4'))type='audio/mp4';const mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);chunks[i]=[];recorders[i]=mr;mr.ondataavailable=e=>{if(e.data?.size)chunks[i].push(e.data)};mr.onstop=async()=>{status.textContent='Converting recording to WAV...';try{const originalBlob=new Blob(chunks[i],{type:mr.mimeType||'audio/webm'});if(!originalBlob.size)throw Error('No audio captured. Please record again.');const wavBlob=await convertToWav(originalBlob);if(wavBlob.size>3.5*1024*1024){delete recordings[category];status.textContent='WAV file is over 3.5 MB. Please record a shorter sample.';document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}else{recordings[category]={blob:wavBlob,mimeType:'audio/wav'};status.textContent='WAV recording ready ('+(wavBlob.size/1024/1024).toFixed(2)+' MB).';document.getElementById('play-'+i).disabled=false;document.getElementById('delete-'+i).disabled=false}}catch(error){delete recordings[category];status.textContent='WAV conversion failed: '+error.message;document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}finally{if(streams[i]){streams[i].getTracks().forEach(t=>t.stop());delete streams[i]}rec.disabled=false;stop.disabled=true}};mr.start();rec.disabled=true;stop.disabled=false;status.textContent='Recording...'}catch(e){status.textContent='Microphone error: '+e.message;rec.disabled=false;stop.disabled=true;alert('Microphone access failed: '+e.message)}}
+const visualizers = {};
+
+function startVisualizer(stream,i){
+  stopVisualizer(i);
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const audio = new AC();
+  const analyser = audio.createAnalyser();
+
+  analyser.fftSize = 1024;
+  analyser.smoothingTimeConstant = 0.8;
+
+  const source = audio.createMediaStreamSource(stream);
+  source.connect(analyser);
+
+  const canvas = document.getElementById('wave-'+i);
+  const ctx = canvas.getContext('2d');
+  const data = new Uint8Array(analyser.fftSize);
+
+  const fill = document.getElementById('volume-fill-'+i);
+  const percent = document.getElementById('volume-percent-'+i);
+  const label = document.getElementById('volume-label-'+i);
+  const status = document.getElementById('volume-status-'+i);
+
+  let active = true;
+
+  function draw(){
+    if(!active) return;
+
+    analyser.getByteTimeDomainData(data);
+
+    let sum = 0;
+    for(let x of data){
+      let v = (x-128)/128;
+      sum += v*v;
+    }
+
+    let level = Math.min(100,Math.round(Math.sqrt(sum/data.length)*500));
+
+    let w = canvas.clientWidth;
+    let h = canvas.clientHeight;
+    let d = window.devicePixelRatio || 1;
+
+    canvas.width = w*d;
+    canvas.height = h*d;
+    ctx.setTransform(d,0,0,d,0,0);
+    ctx.clearRect(0,0,w,h);
+
+    ctx.beginPath();
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+
+    for(let x=0;x<w;x++){
+      let index = Math.floor(x/w*data.length);
+      let y = h/2+((data[index]-128)/128)*h*0.42;
+
+      if(x===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+
+    ctx.stroke();
+
+    percent.textContent = level+'%';
+    fill.style.width = level+'%';
+    status.textContent = 'RECORDING';
+
+    if(level<5){
+      label.textContent = 'Too Low';
+      label.style.color = '#fbbf24';
+      fill.style.background = '#f59e0b';
+    }else if(level>70){
+      label.textContent = 'Too High';
+      label.style.color = '#fca5a5';
+      fill.style.background = '#ef4444';
+    }else{
+      label.textContent = 'Good Volume';
+      label.style.color = '#4ade80';
+      fill.style.background = '#60a5fa';
+    }
+
+    visualizers[i].frame = requestAnimationFrame(draw);
+  }
+
+  visualizers[i] = {
+    audio,
+    source,
+    stop:()=>active=false,
+    frame:null
+  };
+
+  audio.resume().then(()=>{
+    if(active) draw();
+  });
+}
+
+function stopVisualizer(i){
+  const v = visualizers[i];
+
+  if(v){
+    v.stop();
+    cancelAnimationFrame(v.frame);
+    v.source.disconnect();
+    v.audio.close();
+    delete visualizers[i];
+  }
+}async function startRecording(category,i){const status=document.getElementById('status-'+i),rec=document.getElementById('record-'+i),stop=document.getElementById('stop-'+i);try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone is unavailable in this browser or page context.');status.textContent='Please allow microphone access...';const stream=await navigator.mediaDevices.getUserMedia({audio:true});streams[i]=stream;
+startVisualizer(stream,i);let type='';if(MediaRecorder.isTypeSupported('audio/webm;codecs=opus'))type='audio/webm;codecs=opus';else if(MediaRecorder.isTypeSupported('audio/mp4'))type='audio/mp4';const mr=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);chunks[i]=[];recorders[i]=mr;mr.ondataavailable=e=>{if(e.data?.size)chunks[i].push(e.data)};mr.onstop=async()=>{status.textContent='Converting recording to WAV...';try{const originalBlob=new Blob(chunks[i],{type:mr.mimeType||'audio/webm'});if(!originalBlob.size)throw Error('No audio captured. Please record again.');const wavBlob=await convertToWav(originalBlob);if(wavBlob.size>3.5*1024*1024){delete recordings[category];status.textContent='WAV file is over 3.5 MB. Please record a shorter sample.';document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}else{recordings[category]={blob:wavBlob,mimeType:'audio/wav'};status.textContent='WAV recording ready ('+(wavBlob.size/1024/1024).toFixed(2)+' MB).';document.getElementById('play-'+i).disabled=false;document.getElementById('delete-'+i).disabled=false}}catch(error){delete recordings[category];status.textContent='WAV conversion failed: '+error.message;document.getElementById('play-'+i).disabled=true;document.getElementById('delete-'+i).disabled=true}finally{stopVisualizer(i);if(streams[i]){streams[i].getTracks().forEach(t=>t.stop());delete streams[i]}rec.disabled=false;stop.disabled=true}};mr.start();rec.disabled=true;stop.disabled=false;status.textContent='Recording...'}catch(e){status.textContent='Microphone error: '+e.message;rec.disabled=false;stop.disabled=true;alert('Microphone access failed: '+e.message)}}
 async function convertToWav(blob){const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)throw Error('This browser does not support audio conversion.');const context=new AudioContextClass();try{const decoded=await context.decodeAudioData(await blob.arrayBuffer());const targetRate=16000;const outputLength=Math.ceil(decoded.duration*targetRate);const mono=new Float32Array(outputLength);const channels=decoded.numberOfChannels;for(let ch=0;ch<channels;ch++){const input=decoded.getChannelData(ch);for(let i=0;i<outputLength;i++){const position=i*decoded.sampleRate/targetRate;const index=Math.floor(position);const fraction=position-index;const a=input[Math.min(index,input.length-1)]||0;const b=input[Math.min(index+1,input.length-1)]||0;mono[i]+=(a+(b-a)*fraction)/channels}}const dataBytes=mono.length*2;const buffer=new ArrayBuffer(44+dataBytes);const view=new DataView(buffer);function writeText(offset,text){for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i))}writeText(0,'RIFF');view.setUint32(4,36+dataBytes,true);writeText(8,'WAVE');writeText(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,targetRate,true);view.setUint32(28,targetRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);writeText(36,'data');view.setUint32(40,dataBytes,true);let offset=44;for(let i=0;i<mono.length;i++){const sample=Math.max(-1,Math.min(1,mono[i]));view.setInt16(offset,sample<0?sample*0x8000:sample*0x7fff,true);offset+=2}return new Blob([buffer],{type:'audio/wav'})}finally{await context.close()}}
 function stopRecording(i){const r=recorders[i];if(r&&r.state!=='inactive')r.stop()}
 function playRecording(category){const item=recordings[category];if(!item)return;const url=URL.createObjectURL(item.blob),audio=new Audio(url);audio.onended=()=>URL.revokeObjectURL(url);audio.play().catch(()=>alert('Unable to play recording.'))}
