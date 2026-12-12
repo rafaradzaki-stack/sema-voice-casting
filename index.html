@@ -200,6 +200,7 @@ function makeButton(cls, label, fn, id) {
 
 const visualizers = {};
 
+
 function changeLanguage() {
   const lang = document.getElementById('language').value;
   const section = document.getElementById('scriptSection');
@@ -245,6 +246,10 @@ function changeLanguage() {
       voiceBox.className = 'script';
       voiceBox.style.marginTop = '12px';
 
+      const scriptBox = document.createElement('div');
+      scriptBox.style.display = 'none';
+      scriptBox.style.marginTop = '10px';
+
       const voiceButton = makeButton(
         'secondary',
         voiceTimbre,
@@ -254,10 +259,6 @@ function changeLanguage() {
         },
         'voice-' + key
       );
-
-      const scriptBox = document.createElement('div');
-      scriptBox.style.display = 'none';
-      scriptBox.style.marginTop = '10px';
 
       const p = document.createElement('p');
       p.textContent = scriptText;
@@ -326,6 +327,7 @@ function changeLanguage() {
     area.append(card);
   });
 }
+
 
 function startVisualizer(stream, key) {
   stopVisualizer(key);
