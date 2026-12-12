@@ -166,26 +166,118 @@ Vietnamese:{
 };
 
 const recordings={};const recorders={};const chunks={};const streams={};
-function changeLanguage(){const lang=document.getElementById('language').value,section=document.getElementById('scriptSection'),area=document.getElementById('categories');Object.keys(recordings).forEach(k=>delete recordings[k]);area.innerHTML='';if(!lang){section.classList.add('hidden');return}section.classList.remove('hidden');Object.entries(scripts[lang]).forEach(([category,script],i)=>{const card=document.createElement('div');card.className='category';const toggle=document.createElement('button');toggle.className='primary';toggle.textContent=category;toggle.onclick=()=>{scriptBox.style.display='block'};const scriptBox=document.createElement('div');scriptBox.className='script';const p=document.createElement('p');p.textContent=script;
 
-const visualBox=document.createElement('div');
-visualBox.className='visualizer';
-visualBox.innerHTML=`
-<div class="visualizer-top">
-<span>LIVE AUDIO WAVEFORM</span>
-<span id="volume-status-${i}">READY</span>
-</div>
-<canvas id="wave-${i}"></canvas>
-<div class="visualizer-bottom">
-<div>
-<div style="color:#94a3b8;font-size:11px">INPUT LEVEL</div>
-<div class="volume-number" id="volume-percent-${i}">0%</div>
-</div>
-<div class="volume-badge" id="volume-label-${i}">Waiting...</div>
-</div>
-<div class="volume-track">
-<div class="volume-fill" id="volume-fill-${i}"></div>
-</div>`;const rec=makeButton('primary','Record',()=>startRecording(category,i),'record-'+i);const stop=makeButton('secondary','Stop',()=>stopRecording(i),'stop-'+i);stop.disabled=true;const play=makeButton('secondary','Play',()=>playRecording(category),'play-'+i);play.disabled=true;const del=makeButton('danger','Delete',()=>deleteRecording(category,i),'delete-'+i);del.disabled=true;const status=document.createElement('div');status.className='status';status.id='status-'+i;status.textContent='No recording yet.';scriptBox.append(p,visualBox,rec,stop,play,del,status);card.append(toggle,scriptBox);area.append(card)})}
+function changeLanguage() {
+  const lang = document.getElementById('language').value;
+  const section = document.getElementById('scriptSection');
+  const area = document.getElementById('categories');
+
+  Object.keys(recordings).forEach(k => delete recordings[k]);
+  area.innerHTML = '';
+
+  if (!lang) {
+    section.classList.add('hidden');
+    return;
+  }
+
+  section.classList.remove('hidden');
+
+  Object.entries(scripts[lang]).forEach(([category, voices], i) => {
+    const card = document.createElement('div');
+    card.className = 'category';
+
+    const toggle = document.createElement('button');
+    toggle.className = 'primary';
+    toggle.textContent = category;
+
+    const voiceArea = document.createElement('div');
+    voiceArea.style.display = 'none';
+
+    toggle.onclick = () => {
+      voiceArea.style.display =
+        voiceArea.style.display === 'none' ? 'block' : 'none';
+    };
+
+    Object.entries(voices).forEach(([voiceTimbre, scriptText], j) => {
+      const voiceBox = document.createElement('div');
+      voiceBox.className = 'script';
+      voiceBox.style.marginTop = '12px';
+
+      const voiceButton = document.createElement('button');
+      voiceButton.className = 'secondary';
+      voiceButton.textContent = voiceTimbre;
+
+      const scriptBox = document.createElement('div');
+      scriptBox.style.display = 'none';
+
+      voiceButton.onclick = () => {
+        scriptBox.style.display =
+          scriptBox.style.display === 'none' ? 'block' : 'none';
+      };
+
+      const p = document.createElement('p');
+      p.textContent = scriptText;
+
+      const visualBox = document.createElement('div');
+      visualBox.className = 'visualizer';
+      visualBox.innerHTML = `
+        <div class="visualizer-top">
+          <span>LIVE AUDIO WAVEFORM</span>
+          <span id="volume-status-${i}-${j}">READY</span>
+        </div>
+        <canvas id="wave-${i}-${j}"></canvas>
+        <div class="visualizer-bottom">
+          <div>
+            <div style="color:#94a3b8;font-size:11px">INPUT LEVEL</div>
+            <div class="volume-number" id="volume-percent-${i}-${j}">0%</div>
+          </div>
+          <div class="volume-badge" id="volume-label-${i}-${j}">Waiting...</div>
+        </div>
+        <div class="volume-track">
+          <div class="volume-fill" id="volume-fill-${i}-${j}"></div>
+        </div>`;
+
+      const rec = makeButton(
+        'primary', 'Record',
+        () => startRecording(category, i),
+        'record-' + i
+      );
+
+      const stop = makeButton(
+        'secondary', 'Stop',
+        () => stopRecording(i),
+        'stop-' + i
+      );
+      stop.disabled = true;
+
+      const play = makeButton(
+        'secondary', 'Play',
+        () => playRecording(category),
+        'play-' + i
+      );
+      play.disabled = true;
+
+      const del = makeButton(
+        'danger', 'Delete',
+        () => deleteRecording(category, i),
+        'delete-' + i
+      );
+      del.disabled = true;
+
+      const status = document.createElement('div');
+      status.className = 'status';
+      status.id = 'status-' + i;
+      status.textContent = 'No recording yet.';
+
+      scriptBox.append(p, visualBox, rec, stop, play, del, status);
+      voiceBox.append(voiceButton, scriptBox);
+      voiceArea.append(voiceBox);
+    });
+
+    card.append(toggle, voiceArea);
+    area.append(card);
+  });
+}
 function makeButton(cls,label,fn,id){const b=document.createElement('button');b.className=cls;b.textContent=label;b.id=id;b.onclick=fn;return b}
 const visualizers = {};
 
